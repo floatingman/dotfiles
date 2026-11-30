@@ -1,6 +1,6 @@
 modelRoles:
   plan: clinepass/cline-pass/kimi-k3:max
-  default: zai/glm-5.3:max
+  default: zai/glm-5.4:max
   smol: zai/glm-5.3-flash
   advisor: kilo/deepseek/deepseek-v4-pro:auto
   vision: zai/glm-5v-turbo:auto
@@ -52,9 +52,9 @@ speech:
   enabled: false
   mode: yield
   enhanced: true
-  voice: af_heart
+  voice: harper
 tts:
-  localVoice: af_heart
+  localVoice: harper
 searxng:
   endpoint: search.thenewmans.casa
 steeringMode: one-at-a-time
