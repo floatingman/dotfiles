@@ -3,11 +3,56 @@ if [[ ":$FPATH:" != *":/home/dnewman/.zsh/completions:"* ]]; then export FPATH="
 # Set the shell to zsh
 # export SHELL=/bin/zsh
 
+# Capture incoming TERM before overriding below; headless sessions (notably
+# WSL2's hidden `/bin/login -f` systemd-session shell) launch with TERM unset.
+typeset _zsh_orig_term="${TERM:-}"
+
 # Something for me to see where aliases get defined
 # Use 256 colors
 export TERM=xterm-256color
 export LANG=en_US.UTF8
 export LC_ALL=en_US.UTF-8
+
+# SSH keychain setup - run early (before compinit/zinit) so passphrase prompt
+# appears immediately instead of waiting on full shell initialization.
+# Skip non-interactive, dumb, or headless/unattached sessions: on WSL2 with
+# systemd=true, /init spawns a hidden `/bin/login -f` shell on a dummy PTY with
+# no TERM and no WSL_DISTRO_NAME/SSH_TTY. If it runs keychain, it wins the
+# activation lock on an invisible pts and blocks Windows Terminal Tab 1.
+() {
+  [[ -o interactive && -t 0 && -t 1 ]] || return 0
+  # Skip headless/unattached sessions (no terminal type AND no session context):
+  # on WSL2+systemd, /init spawns a hidden `/bin/login -f` shell on a dummy PTY
+  # with no TERM and no WSL_DISTRO_NAME. If it runs keychain it wins the
+  # activation lock on an invisible pts and blocks the real first terminal tab.
+  local term_lc=$_zsh_orig_term
+  [[ -n $term_lc && $term_lc != dumb ]] ||
+    [[ -n ${WSL_DISTRO_NAME:-}${SSH_TTY:-}${TMUX:-}${STY:-} ]] || return 0
+  local kc="${commands[keychain]:-}"
+  if [[ -z $kc ]]; then
+    for kc in /home/linuxbrew/.linuxbrew/bin/keychain /opt/homebrew/bin/keychain "$HOME/.linuxbrew/bin/keychain"; do
+      [[ -x $kc ]] && break
+      kc=""
+    done
+  fi
+  [[ -n $kc ]] || return 0
+
+  # Self-heal stale activation state left behind if a terminal dies mid-prompt (SIGHUP).
+  local state="$HOME/.keychain/$HOST.state.json" fifo pid alive=0
+  if [[ -r $state ]] && command grep -q '"in_progress": *true' $state; then
+    for fifo in $HOME/.keychain/$HOST-waiters/cancel.*.fifo(N); do
+      pid=${${fifo:t}#cancel.}; pid=${pid%%.*}
+      if [[ -n $pid ]] && kill -0 $pid 2>/dev/null; then alive=1; break; fi
+    done
+    if (( ! alive )); then
+      command rm -f $state "$HOME/.keychain/$HOST.activation.lock" \
+        "$HOME/.keychain/$HOST.state.lock" $HOME/.keychain/$HOST-waiters/*.fifo(N)
+    fi
+  fi
+
+  eval "$("$kc" add --eval --quiet --immediate id_ed25519_dlp)"
+}
+unset _zsh_orig_term
 
 ## Import locations
 export ZSH_CUSTOM=~/.config/zsh/custom/
@@ -158,27 +203,6 @@ zinit light starship/starship
 # Added by LM Studio CLI (lms)
 [[ -d "$HOME/.lmstudio/" ]] && export PATH="$PATH:$HOME/.lmstudio/bin"
 [[ -d "$HOME/.arkade/" ]] && export PATH=$PATH:$HOME/.arkade/bin
-
-# SSH keychain setup - cache SSH key passphrases.
-# Self-heal first: keychain's state.json records "activation.in_progress" with no
-# owner-PID tracking. If the prompting terminal dies mid-passphrase (SIGHUP), every
-# later shell blocks on that stale state. Detect a dead owner via the cancel FIFO's
-# PID and clear the coordination artifacts before invoking keychain.
-() {
-  local state="$HOME/.keychain/$HOST.state.json" fifo pid alive=0
-  [[ -r $state ]] && command grep -q '"in_progress": *true' $state || return 0
-  for fifo in $HOME/.keychain/$HOST-waiters/cancel.*.fifo(N); do
-    pid=${${fifo:t}#cancel.}; pid=${pid%%.*}
-    if [[ -n $pid ]] && kill -0 $pid 2>/dev/null; then alive=1; break; fi
-  done
-  (( alive )) && return 0
-  command rm -f $state "$HOME/.keychain/$HOST.activation.lock" \
-    "$HOME/.keychain/$HOST.state.lock" $HOME/.keychain/$HOST-waiters/*.fifo(N)
-}
-# --foreground keeps keychain in the shell's foreground process group so ssh-add can
-# prompt on /dev/tty (a background pgroup gets SIGTTIN/SIGTTOU-stopped). SIGINT at
-# timeout lets keychain's cleanup run, leaving coordination state consistent.
-eval "$(timeout --foreground --signal=INT 15 keychain add --eval --quiet --immediate id_ed25519_dlp)"
 
 # opencode
 [[ -d "$HOME/.opencode/" ]] && export PATH=/home/dnewman/.opencode/bin:$PATH

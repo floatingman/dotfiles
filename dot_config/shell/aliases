@@ -5,7 +5,11 @@
 #############
 
 # is $1 installed?
-_have() { which "$1" &>/dev/null; }
+if [ -n "${ZSH_VERSION:-}" ]; then
+  _have() { (( $+commands[$1] )); }
+else
+  _have() { command -v "$1" &>/dev/null; }
+fi
 
 # bind -x '"\C-l":clear'
 
