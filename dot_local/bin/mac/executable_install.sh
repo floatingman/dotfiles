@@ -1,8 +1,8 @@
 #!/bin/sh
 
 # Install all the apps (Ran twice to deal with dependencies)
-brew bundle --file="~/.homebrew/Brewfile"
-brew bundle --file="~/.homebrew/Brewfile"
+brew bundle --file="$HOME/.homebrew/Brewfile"
+brew bundle --file="$HOME/.homebrew/Brewfile"
 
 # Clone the dotfiles repo and link all of the configs.
 # This is a complex command, it's understandable if it fails.
