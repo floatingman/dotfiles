@@ -14,7 +14,6 @@ tap "wix/brew"
 brew "mas"
 
 # ---- Shell & prompt ----
-brew "antidote"
 brew "bash"
 brew "bash-completion@2"
 brew "keychain"
@@ -59,6 +58,7 @@ brew "wget"
 brew "nnn"
 brew "ranger"
 brew "vifm"
+brew "yazi"
 
 # ---- Just for fun ----
 brew "cmatrix"
@@ -80,7 +80,7 @@ brew "libvterm"
 brew "macvim"
 brew "tree-sitter"
 brew "neovim"
-brew "d12frosted/emacs-plus/emacs-plus@29", args: ["with-native-comp"]
+brew "d12frosted/emacs-plus/emacs-plus@32", args: ["with-native-comp"]
 cask "visual-studio-code"
 
 # ---- Git & version control ----
@@ -102,13 +102,6 @@ brew "llvm"
 brew "gcc"
 brew "lua"
 brew "openjdk"
-brew "ruby"
-brew "nvm"
-brew "php"
-brew "pyenv"
-brew "pyenv-virtualenv"
-brew "ruby-build"
-brew "rbenv"
 brew "virtualenv"
 brew "virtualenvwrapper"
 
@@ -134,15 +127,15 @@ brew "heroku/brew/heroku"
 cask "vagrant"
 
 # ---- Databases & local servers ----
-brew "unixodbc"
-brew "caddy"
-brew "freetds"
-brew "httpd", restart_service: true
-brew "libpq"
-brew "mysql", restart_service: true
-brew "postgresql@18", restart_service: true
-brew "redis", restart_service: true
-cask "sequel-ace"
+# brew "unixodbc"
+# brew "caddy"
+# brew "freetds"
+# brew "httpd", restart_service: true
+# brew "libpq"
+# brew "mysql", restart_service: true
+# brew "postgresql@18", restart_service: true
+# brew "redis", restart_service: true
+# cask "sequel-ace"
 
 # ---- API, web & load testing ----
 brew "geckodriver"
@@ -154,14 +147,14 @@ cask "altair-graphql-client"
 cask "insomnia"
 
 # ---- iOS & React Native development ----
-brew "carthage"
-brew "ios-deploy"
-brew "libimobiledevice"
-brew "lyft/formulae/set-simulator-location"
-brew "wix/brew/applesimutils"
-cask "react-native-debugger"
-mas "DevCleaner", id: 1388020431
-mas "Xcode", id: 497799835
+# brew "carthage"
+# brew "ios-deploy"
+# brew "libimobiledevice"
+# brew "lyft/formulae/set-simulator-location"
+# brew "wix/brew/applesimutils"
+# cask "react-native-debugger"
+# mas "DevCleaner", id: 1388020431
+# mas "Xcode", id: 497799835
 
 # ---- Security, encryption & passwords ----
 brew "pinentry"
@@ -169,8 +162,8 @@ brew "gnupg", link: false
 brew "pass"
 brew "pinentry-mac"
 cask "gpg-suite"
-cask "keybase"
-mas "Bitwarden", id: 1352778147
+# cask "keybase"
+# mas "Bitwarden", id: 1352778147
 mas "NordVPN", id: 905953485
 
 # ---- Media, images & documents ----
@@ -180,14 +173,15 @@ brew "imagemagick"
 brew "yt-dlp"
 brew "mpv", link: false
 brew "pandoc"
-cask "calibre"
+# cask "calibre"
 cask "vlc"
-mas "GarageBand", id: 682658836
-mas "iMovie", id: 408981434
+# mas "GarageBand", id: 682658836
+# mas "iMovie", id: 408981434
 
 # ---- Dotfile management ----
-brew "rcm"
-brew "stow"
+# brew "rcm"
+# brew "stow"
+brew "chezmoi"
 
 # ---- Window management, launchers & keyboard ----
 brew "koekeishiya/formulae/skhd"
@@ -208,7 +202,6 @@ cask "meetingbar"
 cask "numi"
 cask "slack"
 mas "Clocker", id: 1056643111
-mas "Evernote", id: 406056744
 mas "Keynote", id: 361285480
 mas "Numbers", id: 361304891
 mas "Pages", id: 361309726
