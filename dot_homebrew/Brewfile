@@ -1,233 +1,239 @@
+# Brewfile for macOS: install with `brew bundle --file=~/.homebrew/Brewfile`
+# Grouped by category to make pruning easier. Within each group: brew, cask, then mas.
+
+# ---- Taps ----
 tap "d12frosted/emacs-plus"
 tap "deskflow/tap"
-tap "facebook/fb"
 tap "heroku/brew"
 tap "koekeishiya/formulae"
 tap "lyft/formulae"
-tap "thoughtbot/formulae"
 tap "wix/brew"
-brew "abseil"
-brew "adns"
+
+# ---- Bootstrap ----
+# mas must come before any `mas` entry below.
+brew "mas"
+
+# ---- Shell & prompt ----
 brew "antidote"
-brew "brotli"
-brew "giflib"
-brew "libtiff"
-brew "openexr"
-brew "aom"
-brew "apr"
-brew "autoconf"
-brew "automake"
-brew "coreutils"
-brew "libtool"
-brew "libyaml"
-brew "readline"
-brew "unixodbc"
-brew "asdf"
-brew "aspell"
-brew "xz"
-brew "awscli"
 brew "bash"
 brew "bash-completion@2"
+brew "keychain"
+brew "starship"
+brew "tmux"
+
+# ---- Terminal emulators ----
+cask "ghostty"
+cask "iterm2@nightly"
+cask "kitty"
+
+# ---- Modern CLI utilities ----
+brew "coreutils"
 brew "bat"
-brew "bdw-gc"
-brew "pkgconf"
-brew "xorgproto"
-brew "libxcb"
 brew "broot"
-brew "c-ares"
-brew "caddy"
-brew "gettext"
-brew "glib"
-brew "libx11"
-brew "cairo"
-brew "carthage"
-brew "python@3.13"
-brew "llvm"
-brew "ccls"
-brew "cmake"
-brew "cmatrix"
-brew "cowsay"
-brew "cscope"
-brew "ctags"
-brew "libidn2"
-brew "zstd"
-brew "dav1d"
-brew "diff-so-fancy"
-brew "doctl"
-brew "pcre2"
-brew "editorconfig"
 brew "eza"
-brew "expat"
 brew "zoxide"
-brew "lz4"
-brew "snappy"
-brew "folly"
 brew "fd"
-brew "flac"
-brew "fribidi"
-brew "guile"
-brew "libtasn1"
-brew "nettle"
-brew "p11-kit"
-brew "unbound"
-brew "gnutls"
-brew "gobject-introspection"
-brew "harfbuzz"
-brew "little-cms2"
-brew "leptonica"
-brew "libarchive"
-brew "libass"
-brew "libsndfile"
-brew "libvpx"
-brew "rubberband"
-brew "sdl2-compat"
-brew "x264"
-brew "x265"
-brew "xvid"
-brew "zimg"
-brew "ffmpeg"
-brew "figlet"
-brew "fortune"
-brew "freetds"
 brew "fzf"
 brew "gawk"
-brew "isl"
-brew "libmpc"
-brew "gcc"
-brew "gd"
-brew "geckodriver"
-brew "gh"
-brew "libidn"
-brew "ghostscript"
-brew "git"
-brew "libgpg-error"
-brew "libassuan"
-brew "libgcrypt"
-brew "libksba"
-brew "libusb"
-brew "pinentry"
-brew "gnupg", link: false
 brew "grep"
-brew "protobuf"
-brew "re2"
-brew "grpc"
-brew "helm"
-brew "lua"
 brew "highlight"
-brew "ncurses"
 brew "htop"
-brew "httpd", restart_service: true
-brew "hub"
-brew "hunspell"
 brew "ifstat"
-brew "imath"
-brew "libde265"
-brew "shared-mime-info"
-brew "libheif"
-brew "libomp"
-brew "imagemagick"
-brew "imlib2"
-brew "ios-deploy"
-brew "jansson"
-brew "openjdk"
-brew "jmeter"
-brew "oniguruma"
 brew "jq"
-brew "k6"
-brew "keychain"
-brew "lazydocker"
-brew "lazygit"
-brew "libcaca"
-brew "libgccjit"
-brew "libiconv"
-brew "libimobiledevice"
-brew "libpq"
-brew "pango"
-brew "librsvg"
-brew "libuv"
-brew "libvterm"
-brew "libxml2"
-brew "libxslt"
-brew "libxt"
-brew "libzip"
 brew "lnav"
-brew "luajit-openresty"
-brew "luv"
 brew "lynx"
-brew "ruby"
-brew "macvim"
 brew "mailutils"
-brew "make"
-brew "mas"
-brew "mercurial"
-brew "mkcert"
-brew "mujs"
-brew "uchardet"
-brew "vapoursynth"
-brew "yt-dlp"
-brew "mpv", link: false
-brew "msgpack"
-brew "mysql", restart_service: true
 brew "ncdu"
 brew "fastfetch"
-brew "tree-sitter"
-brew "neovim"
-brew "nghttp2"
-brew "nmap"
-brew "nnn"
-brew "nspr"
-brew "nss"
-brew "nvm"
-brew "pandoc"
 brew "tree"
-brew "pass"
-brew "php"
-brew "pinentry-mac"
-brew "postgresql@18", restart_service: true
 brew "prettyping"
 brew "pv"
-brew "pyenv"
-brew "pyenv-virtualenv"
-brew "tcl-tk"
-brew "ranger"
-brew "ruby-build"
-brew "rbenv"
-brew "rcm"
-brew "redis", restart_service: true
 brew "ripgrep"
-brew "shellcheck"
-brew "sl"
-brew "starship"
-brew "stow"
-brew "utf8proc"
-brew "subversion"
-brew "swig"
-brew "texinfo"
 brew "the_silver_searcher"
-brew "tig"
 brew "tlrc"
-brew "tmux"
-brew "toilet"
 brew "trash"
 brew "unzip"
+brew "wget"
+
+# ---- Terminal file managers ----
+brew "nnn"
+brew "ranger"
 brew "vifm"
+
+# ---- Just for fun ----
+brew "cmatrix"
+brew "cowsay"
+brew "figlet"
+brew "fortune"
+brew "sl"
+brew "toilet"
+
+# ---- Editors & editor support ----
+brew "aspell"
+brew "ccls"
+brew "cscope"
+brew "ctags"
+brew "editorconfig"
+brew "hunspell"
+brew "libgccjit"
+brew "libvterm"
+brew "macvim"
+brew "tree-sitter"
+brew "neovim"
+brew "d12frosted/emacs-plus/emacs-plus@29", args: ["with-native-comp"]
+cask "visual-studio-code"
+
+# ---- Git & version control ----
+brew "diff-so-fancy"
+brew "gh"
+brew "git"
+brew "hub"
+brew "lazygit"
+brew "mercurial"
+brew "subversion"
+brew "tig"
+cask "github"
+cask "meld"
+
+# ---- Languages & version managers ----
+brew "asdf"
+brew "python@3.13"
+brew "llvm"
+brew "gcc"
+brew "lua"
+brew "openjdk"
+brew "ruby"
+brew "nvm"
+brew "php"
+brew "pyenv"
+brew "pyenv-virtualenv"
+brew "ruby-build"
+brew "rbenv"
 brew "virtualenv"
 brew "virtualenvwrapper"
+
+# ---- Build tools & linters ----
+brew "autoconf"
+brew "automake"
+brew "libtool"
+brew "pkgconf"
+brew "cmake"
+brew "make"
+brew "shellcheck"
+brew "swig"
+brew "texinfo"
 brew "watchman"
-brew "wget"
-brew "zlib"
+
+# ---- Cloud, containers & infrastructure ----
+brew "awscli"
+brew "doctl"
+brew "helm"
+brew "lazydocker"
 brew "aws-sam-cli"
-brew "d12frosted/emacs-plus/emacs-plus@29", args: ["with-native-comp"]
 brew "heroku/brew/heroku"
-brew "koekeishiya/formulae/skhd"
-brew "koekeishiya/formulae/yabai"
+cask "vagrant"
+
+# ---- Databases & local servers ----
+brew "unixodbc"
+brew "caddy"
+brew "freetds"
+brew "httpd", restart_service: true
+brew "libpq"
+brew "mysql", restart_service: true
+brew "postgresql@18", restart_service: true
+brew "redis", restart_service: true
+cask "sequel-ace"
+
+# ---- API, web & load testing ----
+brew "geckodriver"
+brew "jmeter"
+brew "k6"
+brew "mkcert"
+brew "nmap"
+cask "altair-graphql-client"
+cask "insomnia"
+
+# ---- iOS & React Native development ----
+brew "carthage"
+brew "ios-deploy"
+brew "libimobiledevice"
 brew "lyft/formulae/set-simulator-location"
 brew "wix/brew/applesimutils"
-cask "ghostty"
-cask "alfred"
-cask "betterzip"
+cask "react-native-debugger"
+mas "DevCleaner", id: 1388020431
+mas "Xcode", id: 497799835
+
+# ---- Security, encryption & passwords ----
+brew "pinentry"
+brew "gnupg", link: false
+brew "pass"
+brew "pinentry-mac"
+cask "gpg-suite"
+cask "keybase"
+mas "Bitwarden", id: 1352778147
+mas "NordVPN", id: 905953485
+
+# ---- Media, images & documents ----
+brew "ffmpeg"
+brew "ghostscript"
+brew "imagemagick"
+brew "yt-dlp"
+brew "mpv", link: false
+brew "pandoc"
 cask "calibre"
+cask "vlc"
+mas "GarageBand", id: 682658836
+mas "iMovie", id: 408981434
+
+# ---- Dotfile management ----
+brew "rcm"
+brew "stow"
+
+# ---- Window management, launchers & keyboard ----
+brew "koekeishiya/formulae/skhd"
+brew "koekeishiya/formulae/yabai"
+cask "alfred"
+cask "karabiner-elements"
+cask "keycastr"
+cask "rectangle"
+cask "deskflow"
+cask "witch"
+
+# ---- Browsers ----
 cask "firefox"
+cask "google-chrome"
+
+# ---- Productivity & communication ----
+cask "meetingbar"
+cask "numi"
+cask "slack"
+mas "Clocker", id: 1056643111
+mas "Evernote", id: 406056744
+mas "Keynote", id: 361285480
+mas "Numbers", id: 361304891
+mas "Pages", id: 361309726
+
+# ---- Remote access ----
+mas "Microsoft Remote Desktop", id: 1295203466
+
+# ---- macOS utilities ----
+cask "betterzip"
+cask "time-out"
+cask "suspicious-package"
+cask "syncthing-app"
+cask "xquartz"
+mas "Amphetamine", id: 937984704
+mas "HiddenMe", id: 467040476
+mas "Shush", id: 496437906
+
+# ---- Quick Look plugins ----
+cask "syntax-highlight"
+cask "qlmarkdown"
+
+# ---- Design ----
+cask "sketch"
+
+# ---- Fonts ----
 cask "font-cantarell"
 cask "font-fantasque-sans-mono"
 cask "font-fira-code"
@@ -242,47 +248,3 @@ cask "font-jetbrains-mono"
 cask "font-sauce-code-pro-nerd-font"
 cask "font-source-code-pro"
 cask "font-ubuntu-mono-nerd-font"
-cask "github"
-cask "google-chrome"
-cask "gpg-suite"
-cask "altair-graphql-client"
-cask "insomnia"
-cask "iterm2@nightly"
-cask "karabiner-elements"
-cask "keybase"
-cask "keycastr"
-cask "kitty"
-cask "meld"
-cask "meetingbar"
-cask "numi"
-cask "syntax-highlight"
-cask "qlmarkdown"
-cask "react-native-debugger"
-cask "rectangle"
-cask "sequel-ace"
-cask "sketch"
-cask "slack"
-cask "time-out"
-cask "suspicious-package"
-cask "syncthing-app"
-cask "deskflow"
-cask "vagrant"
-cask "visual-studio-code"
-cask "vlc"
-cask "witch"
-cask "xquartz"
-mas "Amphetamine", id: 937984704
-mas "Bitwarden", id: 1352778147
-mas "Clocker", id: 1056643111
-mas "DevCleaner", id: 1388020431
-mas "Evernote", id: 406056744
-mas "GarageBand", id: 682658836
-mas "HiddenMe", id: 467040476
-mas "iMovie", id: 408981434
-mas "Keynote", id: 361285480
-mas "Microsoft Remote Desktop", id: 1295203466
-mas "NordVPN", id: 905953485
-mas "Numbers", id: 361304891
-mas "Pages", id: 361309726
-mas "Shush", id: 496437906
-mas "Xcode", id: 497799835
