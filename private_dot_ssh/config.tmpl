@@ -2,11 +2,13 @@ Host bigheartedlabs
   HostName bigheartedlabs.com
   User dnewman
   IdentityFile ~/.ssh/id_ed25519_dlp
+  ForwardAgent yes
 
 Host media-vm
   HostName 100.75.235.8
   User dnewman
   IdentityFile ~/.ssh/id_ed25519_dlp
+  ForwardAgent yes
 
 Host windcharger
   HostName 100.95.43.104
@@ -25,6 +27,5 @@ Host github.com
 {{ end -}}
 Host *
   AddKeysToAgent yes
-  ForwardAgent yes
-  StrictHostKeyChecking no
+  StrictHostKeyChecking accept-new
   IdentityFile ~/.ssh/id_ed25519_dlp
