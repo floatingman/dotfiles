@@ -18,6 +18,11 @@ Host tracks
   User dnewman
   IdentityFile ~/.ssh/id_ed25519_dlp
 
+{{ if stat (joinPath .chezmoi.homeDir ".ssh/id_ed25519_rustici") -}}
+Host github.com
+  IdentityFile ~/.ssh/id_ed25519_rustici
+
+{{ end -}}
 Host *
   AddKeysToAgent yes
   ForwardAgent yes

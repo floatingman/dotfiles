@@ -50,7 +50,12 @@ export LC_ALL=en_US.UTF-8
     fi
   fi
 
-  eval "$("$kc" add --eval --quiet --immediate id_ed25519_dlp)"
+  # Load whichever keys exist on this machine (each one needs its .pub file next to it)
+  local -a keys; local f
+  for f in $HOME/.ssh/id_*.pub(N); do
+    [[ -f ${f%.pub} ]] && keys+=${${f%.pub}:t}
+  done
+  (( $#keys )) && eval "$("$kc" add --eval --quiet --immediate $keys)"
 }
 unset _zsh_orig_term
 
