@@ -71,7 +71,7 @@ else
         sshd|*/sshd) IS_SSH=true
     esac
 fi
-. "$HOME/.cargo/env"
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 # ensure ~/.local/bin in every zsh (non-login servers, herdr panes)
 export PATH="$HOME/.local/bin:$PATH"
 
