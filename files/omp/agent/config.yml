@@ -2,7 +2,7 @@ modelRoles:
   plan: clinepass/cline-pass/kimi-k3:max
   default: zai/glm-5.4:max
   smol: zai/glm-5.3-flash
-  advisor: clinepass/cline-pass/deepseek-v4-pro:auto
+  advisor: anthropic/claude-fable-5-2:auto
   vision: zai/glm-5v-turbo:auto
   REVIEWER1: clinepass/cline-pass/deepseek-v4-pro
   REVIEWER2: clinepass/cline-pass/kimi-k3
@@ -63,7 +63,7 @@ tools:
 live:
   voice: sol
 secrets:
-  enabled: true
+  enabled: on
 dev:
   autoqaConsent: granted
   enabled: true
