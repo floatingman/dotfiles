@@ -1,14 +1,13 @@
 modelRoles:
-  plan: clinepass/cline-pass/kimi-k3:max
+  plan: anthropic/claude-fable-5-2:max
   default: zai/glm-5.4:max
   smol: zai/glm-5.3-flash
-  advisor: anthropic/claude-fable-5-2:auto
+  advisor: anthropic/claude-opus-5-5:auto
   vision: zai/glm-5v-turbo:auto
-  REVIEWER1: clinepass/cline-pass/deepseek-v4-pro
-  REVIEWER2: clinepass/cline-pass/kimi-k3
-  slow: openai-codex/gpt-6.1-sol:max
+  slow: anthropic/claude-opus-5-5:max
   judge: typesafe/jev-latest
   task: zai/glm-5.3-flash:auto
+  commit: zai/glm-5.3-flash:auto
 symbolPreset: nerd
 composer:
   shape: box
@@ -73,7 +72,7 @@ statusLine:
   contextLine: percentage
   transparent: false
 defaultThinkingLevel: max
-hideThinkingBlock: true
+hideThinkingBlock: false
 omitThinking: true
 personality: pragmatic
 retry:
