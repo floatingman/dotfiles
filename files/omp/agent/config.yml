@@ -1,5 +1,5 @@
 modelRoles:
-  plan: anthropic/claude-fable-5-2:max
+  plan: anthropic/claude-opus-5-5:max
   default: zai/glm-5.4:max
   smol: zai/glm-5.3-flash
   advisor: anthropic/claude-opus-5-5:auto
