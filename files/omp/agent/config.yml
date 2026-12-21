@@ -24,18 +24,22 @@ memory:
 providers:
   openai-codex:
     codeMode: auto
+  webSearchProviderChoice: true
+  tinyModelDevice: gpu
+  tinyModelDtype: default
 autolearn:
   enabled: true
+  autoContinue: true
 vault:
   enabled: true
 github:
   enabled: true
 stt:
-  enabled: false
-  submitTrigger: never
+  enabled: true
+  submitTrigger: say-submit
 update:
   channel: stable
-  auto: false
+  auto: true
 features:
   unexpectedStopDetection: smart
 contextPromotion:
@@ -48,19 +52,20 @@ compaction:
   thresholdPercent: 40
   idleEnabled: true
 speech:
-  enabled: false
+  enabled: true
   mode: yield
   enhanced: true
-  voice: harper
+  voice: delia
+  cloud: true
 tts:
-  localVoice: harper
+  localVoice: delia
 searxng:
   endpoint: search.thenewmans.casa
 steeringMode: one-at-a-time
 tools:
   approvalMode: yolo
 live:
-  voice: sol
+  voice: viola
 secrets:
   enabled: on
 dev:
@@ -71,17 +76,18 @@ statusLine:
   separator: powerline
   contextLine: percentage
   transparent: false
+  preset: full
 defaultThinkingLevel: max
 hideThinkingBlock: false
 omitThinking: true
-personality: pragmatic
+personality: default
 retry:
   waitForUsageReset: true
   fallbackChains: {}
   fallbackOn: usage-limit
 advisor:
   enabled: true
-  syncBacklog: strict
+  syncBacklog: "strict"
 prewalk:
   enabled: true
   auto: suggest
@@ -96,7 +102,7 @@ startup:
 mnemopi:
   enhancedRecall: true
 edit:
-  mode: hashline
+  mode: sloppy
   autoRepair:
     enabled: true
 read:
@@ -116,6 +122,8 @@ eval:
     freshAgents: true
   autoBackground:
     enabled: true
+  tools:
+    enabled: true
 python:
   kernelMode: session
 astGrep:
@@ -133,6 +141,8 @@ browser:
 task:
   isolation:
     enabled: true
+    apply: true
+  autoParallel: on
 commands:
   enableClaudeUser: true
 hindsight:
@@ -141,3 +151,18 @@ interruptMode: immediate
 disabledProviders:
   - amazon-bedrock
   - bedrock-mantle
+marketplace:
+  autoUpdate: auto
+speechgen:
+  enabled: true
+generate_image:
+  enabled: true
+mcp:
+  notifications: true
+worktree:
+  cleanSource: true
+  onExit: remove
+btw:
+  inject: true
+input:
+  confirmInterrupt: true
