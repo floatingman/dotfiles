@@ -1,0 +1,30 @@
+#!/bin/sh
+# cleanmedia — run the cleanmedia video scanner, installing it on first use
+#
+# The tool lives in a uv-managed environment (~/.local/share/uv/tools/cleanmedia)
+# that is too large for this repo. If it is missing, install it with uv: about
+# 6 GB (CUDA torch build, runs on CPU where there is no NVIDIA GPU), downloaded
+# once per machine. Needs uv on PATH, network access and ffmpeg/ffprobe.
+#
+# Source: floatingman/cleanmedia, branch fix/scan-render-bugs (scan/render fixes
+# and packaged defaults; main has neither). Update: uv tool upgrade cleanmedia
+cleanmedia() {
+  tool="${XDG_DATA_HOME:-$HOME/.local/share}/uv/tools/cleanmedia"
+  if [ ! -x "$tool/bin/cleanmedia" ]; then
+    if ! command -v uv >/dev/null 2>&1; then
+      echo "cleanmedia: uv is not on PATH; install it from https://docs.astral.sh/uv/" >&2
+      return 127
+    fi
+    echo "cleanmedia: installing with uv (about 6 GB, once per machine) ..." >&2
+    # --no-bin: no ~/.local/bin/python3.14 shim; uv-managed Python loads the NVIDIA driver
+    uv python install --no-bin 3.14 || return
+    # --force: uv would refuse to overwrite this file with its own launcher
+    uv tool install --force --python 3.14 --managed-python \
+      "cleanmedia[all-detectors] @ git+https://github.com/floatingman/cleanmedia.git@fix/scan-render-bugs" || return
+  fi
+  exec "$tool/bin/cleanmedia" "$@"
+}
+# The body runs inside a function: uv replaces this file with its own launcher in
+# ~/.local/bin (chezmoi apply puts the wrapper back) while nothing is left to
+# read from it.
+cleanmedia "$@"
