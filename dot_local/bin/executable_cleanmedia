@@ -2,12 +2,27 @@
 # cleanmedia — run the cleanmedia video scanner, installing it on first use
 #
 # The tool lives in a uv-managed environment (~/.local/share/uv/tools/cleanmedia)
-# that is too large for this repo. If it is missing, install it with uv: about
-# 6 GB (CUDA torch build, runs on CPU where there is no NVIDIA GPU), downloaded
-# once per machine. Needs uv on PATH, network access and ffmpeg/ffprobe.
+# that is too large for this repo. If it is missing, install it with uv, once per
+# machine: the CUDA torch build with an NVIDIA driver (about 6 GB), otherwise the
+# CPU-only build (about 2.5 GB). Needs uv on PATH, network access and
+# ffmpeg/ffprobe.
 #
 # Source: floatingman/cleanmedia, branch fix/scan-render-bugs (scan/render fixes
-# and packaged defaults; main has neither). Update: uv tool upgrade cleanmedia
+# and packaged defaults; main has neither).
+# Update: uv tool upgrade cleanmedia with an NVIDIA GPU. Elsewhere delete
+# ~/.local/share/uv/tools/cleanmedia and run cleanmedia again (uv tool upgrade has
+# no torch-backend option and the tool receipt does not record one).
+req="cleanmedia[all-detectors] @ git+https://github.com/floatingman/cleanmedia.git@fix/scan-render-bugs"
+
+cleanmedia_install() {
+  if [ -d /proc/driver/nvidia/gpus ] || command -v nvidia-smi >/dev/null 2>&1; then
+    uv tool install --force --python 3.14 --managed-python "$req"
+  else
+    # The default torch is a 6 GB CUDA build that would sit unused here
+    uv tool install --force --python 3.14 --managed-python --torch-backend=cpu "$req"
+  fi
+}
+
 cleanmedia() {
   tool="${XDG_DATA_HOME:-$HOME/.local/share}/uv/tools/cleanmedia"
   if [ ! -x "$tool/bin/cleanmedia" ]; then
@@ -15,15 +30,14 @@ cleanmedia() {
       echo "cleanmedia: uv is not on PATH; install it from https://docs.astral.sh/uv/" >&2
       return 127
     fi
-    echo "cleanmedia: installing with uv (about 6 GB, once per machine) ..." >&2
+    echo "cleanmedia: installing with uv (once per machine; about 6 GB with an NVIDIA GPU, 2.5 GB without) ..." >&2
     # --no-bin: no ~/.local/bin/python3.14 shim; uv-managed Python loads the NVIDIA driver
     uv python install --no-bin 3.14 || return
-    # --force: uv would refuse to overwrite this file with its own launcher
-    uv tool install --force --python 3.14 --managed-python \
-      "cleanmedia[all-detectors] @ git+https://github.com/floatingman/cleanmedia.git@fix/scan-render-bugs" || return
+    cleanmedia_install || return
   fi
   exec "$tool/bin/cleanmedia" "$@"
 }
+
 # The body runs inside a function: uv replaces this file with its own launcher in
 # ~/.local/bin (chezmoi apply puts the wrapper back) while nothing is left to
 # read from it.
