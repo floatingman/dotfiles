@@ -373,3 +373,8 @@ on   = "l"
 run  = "plugin smart-enter"
 desc = "Enter the child directory, or open the file"
 
+[[mgr.prepend_keymap]]
+on   = "<A-n>"
+run  = '''shell --block -- cleanmedia scan %h --nudity; echo; echo "Press Enter to return to yazi"; read _'''
+desc = "Scan hovered video for profanity and nudity (cleanmedia)"
+
