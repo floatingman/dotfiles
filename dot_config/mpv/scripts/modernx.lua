@@ -722,6 +722,22 @@ function render_cleanmedia_ranges(master_ass, element)
     end
 end
 
+-- cleanmedia_timeline.lua labels of the sections at *possec*, the topmost band
+-- first and one ASS line each; nil between sections
+function cleanmedia_hover_label(possec)
+    local lines = {}
+    for n = #state.cleanmedia.ranges, 1, -1 do
+        local r = state.cleanmedia.ranges[n]
+        local s, e = tonumber(r['start']), tonumber(r['end'])
+        local color = type(r.color) == 'string' and r.color:match('^%x%x%x%x%x%x$')
+        if s and e and color and possec >= s and possec < e and type(r.label) == 'string' then
+            -- thicker outline than the time: colored text straight on the video
+            lines[#lines + 1] = string.format('{\\bord1.5\\1c&H%s&}%s', color, r.label)
+        end
+    end
+    return #lines > 0 and table.concat(lines, '\\N') or nil
+end
+
 function render_elements(master_ass)
     -- when the slider is dragged or hovered and we have a target chapter name
     -- then we use it instead of the normal title. we calculate it before the
@@ -844,12 +860,32 @@ function render_elements(master_ass)
                         end
                     end
 
+                    -- cleanmedia_timeline.lua label of the section under the
+                    -- pointer. Without a thumbnail it sits above the time;
+                    -- with one, above the thumbnail (further down).
+                    local hover_label = element == state.slider_element and state.cleanmedia
+                        and cleanmedia_hover_label(
+                            sliderpos * mp.get_property_number("duration", 0) / 100)
+                    if hover_label and thumbfast.disabled and an == 2 then
+                        -- grow a long label away from the near window edge
+                        if sliderpos > (s_max - s_min) * 2 / 3 then
+                            an = 3
+                        elseif sliderpos < (s_max - s_min) / 3 then
+                            an = 1
+                        end
+                    end
+
                     -- tooltip label
                     elem_ass:new_event()
                     elem_ass:pos(tx, ty)
                     elem_ass:an(an)
                     elem_ass:append(slider_lo.tooltip_style)
                     ass_append_alpha(elem_ass, slider_lo.alpha, 0)
+                    if hover_label and thumbfast.disabled then
+                        elem_ass:append(hover_label)
+                        elem_ass:append("\\N")
+                        elem_ass:append(slider_lo.tooltip_style)  -- the time keeps the tooltip color
+                    end
                     elem_ass:append(tooltiplabel)
                     
                     -- thumbnail
@@ -884,6 +920,9 @@ function render_elements(master_ass)
                                 thumbY
                             )
 
+                            -- above the thumbnail: cleanmedia_timeline.lua
+                            -- labels, then the chapter name
+                            local above = hover_label or ""
                             local se, ae = state.slider_element, elements[state.active_element]
                             if user_opts.chapter_fmt ~= "no" and se and (ae == se or (not ae and mouse_hit(se))) then
                                 local dur = mp.get_property_number("duration", 0)
@@ -891,14 +930,30 @@ function render_elements(master_ass)
                                     local possec = get_slider_value(se) * dur / 100 -- of mouse pos
                                     local ch = get_chapter(possec)
                                     if ch and ch.title and ch.title ~= "" then
-                                        elem_ass:new_event()
-                                        elem_ass:pos((thumbX + thumbfast.width / 2) * r_w, thumbY * r_h - tooltip_font_size)
-                                        elem_ass:an(an)
-                                        elem_ass:append(slider_lo.tooltip_style)
-                                        ass_append_alpha(elem_ass, slider_lo.alpha, 0)
-                                        elem_ass:append(string.format(user_opts.chapter_fmt, ch.title))
+                                        if above ~= "" then
+                                            above = above .. "\\N" .. slider_lo.tooltip_style
+                                        end
+                                        above = above .. string.format(user_opts.chapter_fmt, ch.title)
                                     end
                                 end
+                            end
+                            if above ~= "" then
+                                -- above the thumbnail, growing away from the near
+                                -- window edge so a long label stays inside
+                                local x1 = thumbX * r_w
+                                local x2 = (thumbX + thumbfast.width) * r_w
+                                local lx, lan = (x1 + x2) / 2, 2
+                                if x2 > osd_w * r_w * 2 / 3 then
+                                    lx, lan = x2, 3
+                                elseif x1 < osd_w * r_w / 3 then
+                                    lx, lan = x1, 1
+                                end
+                                elem_ass:new_event()
+                                elem_ass:pos(lx, thumbY * r_h - tooltip_font_size)
+                                elem_ass:an(lan)
+                                elem_ass:append(slider_lo.tooltip_style)
+                                ass_append_alpha(elem_ass, slider_lo.alpha, 0)
+                                elem_ass:append(above)
                             end
                         end
                     end
@@ -2788,7 +2843,8 @@ mp.register_script_message("thumbfast-info", function(json)
 end)
 
 -- Flagged sections from cleanmedia_timeline.lua:
--- {"alpha": 0-255, "ranges": [{"start": sec, "end": sec, "color": "BBGGRR"}, ...]}
+-- {"alpha": 0-255, "ranges": [{"start": sec, "end": sec, "color": "BBGGRR",
+--                              "label": "ASS-escaped text"}, ...]}
 mp.register_script_message('cleanmedia-ranges', function(json)
     local data = utils.parse_json(json)
     if type(data) == 'table' and type(data.ranges) == 'table' and #data.ranges > 0 then
