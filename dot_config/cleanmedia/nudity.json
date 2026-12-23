@@ -1,0 +1,8 @@
+{
+  "_comment": "Nudity scan settings for cleanmedia (used by the yazi alt+n binding and `cleanmedia scan --nudity-config`). Keys other than _comment are read by cleanmedia/config.py NudityConfig; unset keys keep the packaged defaults (cleanmedia/defaults/nudity.json). temporal_*: a frame counts only if 5 of the 7 sampled frames around it (2.3 s at 3 fps) are flagged, which drops 1-3 frame blips (the usual false positive) while keeping scenes of about 1.7 s and longer.",
+  "confidence_threshold": 0.55,
+  "temporal_enabled": true,
+  "temporal_window": 7,
+  "temporal_min_flagged": 5,
+  "sample_fps": 3
+}
