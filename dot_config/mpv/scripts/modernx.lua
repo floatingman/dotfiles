@@ -677,6 +677,51 @@ function get_chapter(possec)
     end
 end
 
+-- cleanmedia_timeline.lua sections (see the 'cleanmedia-ranges' handler):
+-- colored bands centered on the seekbar line, drawn before the seekbar's own
+-- event so the progress bar and handle stay on top. They share the OSC's
+-- alpha handling, so they show and fade with it.
+function render_cleanmedia_ranges(master_ass, element)
+    local duration = mp.get_property_number('duration', nil)
+    if (duration == nil) or duration <= 0 then
+        return
+    end
+    local elem_geo = element.layout.geometry
+    local slider_lo = element.layout.slider
+    local y1 = slider_lo.gap - 2
+    local y2 = elem_geo.h - slider_lo.gap + 2
+    -- one event per color, in first-seen order (later colors paint on top)
+    local order, by_color = {}, {}
+    for _, range in ipairs(state.cleanmedia.ranges) do
+        local s, e = tonumber(range['start']), tonumber(range['end'])
+        local color = range['color']
+        if s and e and e > s and type(color) == 'string' and color:match('^%x%x%x%x%x%x$') then
+            if by_color[color] == nil then
+                by_color[color] = {}
+                order[#order + 1] = color
+            end
+            table.insert(by_color[color], {s, e})
+        end
+    end
+    for _, color in ipairs(order) do
+        local band_ass = assdraw.ass_new()
+        band_ass:merge(element.style_ass)
+        ass_append_alpha(band_ass, element.layout.alpha, tonumber(state.cleanmedia.alpha) or 48)
+        band_ass:append(string.format('{\\bord0\\blur0\\1c&H%s&}', color))
+        band_ass:draw_start()
+        -- same full-area hack as prepare_elements, so an=5 places it like the slider
+        band_ass:rect_cw(0, 0, elem_geo.w, elem_geo.h)
+        band_ass:rect_ccw(0, 0, elem_geo.w, elem_geo.h)
+        for _, r in ipairs(by_color[color]) do
+            local x1 = get_slider_ele_pos_for(element, 100 * r[1] / duration)
+            local x2 = get_slider_ele_pos_for(element, 100 * r[2] / duration)
+            band_ass:rect_cw(x1, y1, math.max(x2, x1 + 1), y2)
+        end
+        band_ass:draw_stop()
+        master_ass:merge(band_ass)
+    end
+end
+
 function render_elements(master_ass)
     -- when the slider is dragged or hovered and we have a target chapter name
     -- then we use it instead of the normal title. we calculate it before the
@@ -725,6 +770,10 @@ function render_elements(master_ass)
             style_ass:append(osc_styles.elementHighlight)
         end
         
+        if element.name == 'seekbar' and state.cleanmedia then
+            render_cleanmedia_ranges(master_ass, element)
+        end
+
         local elem_ass = assdraw.ass_new()
         elem_ass:merge(style_ass)
         
@@ -2737,6 +2786,20 @@ mp.register_script_message("thumbfast-info", function(json)
         thumbfast = data
     end
 end)
+
+-- Flagged sections from cleanmedia_timeline.lua:
+-- {"alpha": 0-255, "ranges": [{"start": sec, "end": sec, "color": "BBGGRR"}, ...]}
+mp.register_script_message('cleanmedia-ranges', function(json)
+    local data = utils.parse_json(json)
+    if type(data) == 'table' and type(data.ranges) == 'table' and #data.ranges > 0 then
+        state.cleanmedia = data
+    else
+        state.cleanmedia = nil
+    end
+    request_tick()
+end)
+-- cleanmedia_timeline may have broadcast before this script loaded
+mp.commandv('script-message', 'cleanmedia-ranges-request')
 
 set_virt_mouse_area(0, 0, 0, 0, 'input')
 set_virt_mouse_area(0, 0, 0, 0, 'window-controls')
