@@ -1,10 +1,10 @@
 modelRoles:
-  plan: anthropic/claude-opus-5-5:max
-  default: zai/glm-5.4:max
-  smol: zai/glm-5.3-flash
-  advisor: anthropic/claude-opus-5-5:auto
+  plan: anthropic/claude-opus-5-6:auto
+  default: zai/glm-5.4
+  smol: zai/glm-5.3-flash:auto
+  advisor: anthropic/claude-sonnet-5-6:auto
   vision: zai/glm-5v-turbo:auto
-  slow: anthropic/claude-opus-5-5:max
+  slow: anthropic/claude-opus-5-6:auto
   judge: typesafe/jev-latest
   task: zai/glm-5.3-flash:auto
   commit: zai/glm-5.3-flash:auto
@@ -77,7 +77,7 @@ statusLine:
   contextLine: percentage
   transparent: false
   preset: full
-defaultThinkingLevel: max
+defaultThinkingLevel: auto
 hideThinkingBlock: false
 omitThinking: true
 personality: default
@@ -88,6 +88,7 @@ retry:
 advisor:
   enabled: true
   syncBacklog: "strict"
+  reviewMode: agent-end
 prewalk:
   enabled: true
   auto: suggest
