@@ -36,6 +36,17 @@
 .Xresources.d
 {{- end }}
 
+# KDE rewrites the GTK and MIME settings at runtime (kde-gtk-config on every
+# theme change, System Settings / "Open With" for associations), so a managed
+# copy drifts immediately. Leave them unmanaged on machines flagged
+# [data.desktop] kde = true; other desktops keep the versions in source.
+{{- $kdeOn := eq (index (index . "desktop" | default (dict)) "kde") true }}
+{{- if $kdeOn }}
+.config/gtk-3.0/settings.ini
+.config/mimeapps.list
+.gtkrc-2.0
+{{- end }}
+
 # Ignore macOS configs on non-macOS systems
 {{- if ne .chezmoi.os "darwin" }}
 .config/karabiner

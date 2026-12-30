@@ -229,6 +229,7 @@ Configs are automatically filtered based on:
 
 - **Operating system:** Linux, macOS, Windows
 - **Desktop environment:** Desktop vs headless Linux, via the per-machine `desktop.enabled` flag in `~/.config/chezmoi/chezmoi.toml` ([data.desktop]; prompted once at `chezmoi init`, cached; edit the value there to change a machine's role)
+- **KDE Plasma:** via the `desktop.kde` flag in the same `[data.desktop]` table; when true, KDE-owned runtime files (GTK theme settings, MIME associations) stay unmanaged, see `.chezmoiignore`
 
 ### What Installs Where
 

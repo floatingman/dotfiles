@@ -45,3 +45,10 @@
     {{- end }}
     {{- $desktopEnabled := promptBoolOnce . "desktop.enabled" (printf "Desktop machine (installs WM/DE configs; session binaries detected: %t)?" $desktopProbe) $desktopProbe }}
     enabled = {{ $desktopEnabled }}
+    {{- /* KDE owns the GTK theme + MIME association files at runtime; when true,
+          .chezmoiignore leaves them unmanaged. The prompt default is a hint from
+          plasmashell being installed, same as enabled above. */ -}}
+    {{- $kdeProbe := false }}
+    {{- range list "/usr/bin/plasmashell" }}{{- if stat . }}{{ $kdeProbe = true }}{{ end }}{{- end }}
+    {{- $kdeEnabled := promptBoolOnce . "desktop.kde" (printf "KDE Plasma machine (GTK theme and MIME defaults stay unmanaged; plasmashell detected: %t)?" $kdeProbe) $kdeProbe }}
+    kde = {{ $kdeEnabled }}
