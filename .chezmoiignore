@@ -55,6 +55,7 @@
 
 # Development tools (not user dotfiles)
 Makefile
+README.md
 scripts/
 
 # Rendered by the my-configuration dotfiles role from asdf_plugins
