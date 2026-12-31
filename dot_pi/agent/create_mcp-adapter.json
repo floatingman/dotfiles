@@ -1,0 +1,12 @@
+{
+  "settings": {
+    "toolPrefix": "mcp",
+    "idleTimeout": 10
+  },
+  "mcpServers": {
+    "chrome-devtools": {
+      "lifecycle": "lazy",
+      "directTools": true
+    }
+  }
+}
