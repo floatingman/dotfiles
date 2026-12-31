@@ -73,6 +73,7 @@ files/
 .chezmoiscripts/run_once_install-pi-reviewer.sh.tmpl
 .pi/agent/settings.json
 .pi/agent/mcp.json
+.pi/agent/mcp-adapter.json
 .pi/agent/AGENTS.md
 {{- end }}
 

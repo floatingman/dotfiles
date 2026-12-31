@@ -1,8 +1,4 @@
 {
-  "settings": {
-    "toolPrefix": "mcp",
-    "idleTimeout": 10
-  },
   "mcpServers": {
     "chrome-devtools": {
       "command": "npx",
@@ -11,9 +7,7 @@
         "chrome-devtools-mcp@latest",
         "--browserUrl",
         "http://127.0.0.1:9222"
-      ],
-      "lifecycle": "lazy",
-      "directTools": true
+      ]
     }
   }
 }
