@@ -96,6 +96,17 @@ for file in ${${config_files:#*/path.zsh}:#*/completion.zsh}; do
   source "$file"
 done
 
+# zinit leaves dangling symlinks in its completions dir when an updated plugin
+# drops or renames a completion file; compinit reads every fpath/_* entry and
+# prints "no such file or directory" for each broken link. The dir can already
+# be on fpath here via an inherited $FPATH (nested shells, tmux), so prune
+# before compinit, not after zinit is sourced.
+typeset _zinit_completions=${ZINIT[COMPLETIONS_DIR]:-$HOME/.local/share/zinit/completions}
+for _zinit_completion in $_zinit_completions/_*(N@); do
+  [[ -e $_zinit_completion ]] || command rm -f -- $_zinit_completion
+done
+unset _zinit_completion _zinit_completions
+
 autoload -U +X bashcompinit && bashcompinit
 autoload -U +X compinit && compinit
 
