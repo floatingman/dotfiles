@@ -169,8 +169,10 @@ if [[ $(uname) == Linux ]] && ! grep -qi microsoft /proc/sys/kernel/osrelease &&
 fi
 [[ -f "$KITTY_FILE" ]] || { echo "Missing $KITTY_FILE"; exit 1; }
 if [[ -e "$KITTY_CURRENT" && ! -L "$KITTY_CURRENT" ]]; then
-    echo "Keeping custom file: $KITTY_CURRENT" >&2
-    exit 1
+    # Older i3 toggles wrote a regular file. Preserve it before migrating.
+    backup=$(mktemp "$KITTY_CURRENT.backup.XXXXXX")
+    cp -p "$KITTY_CURRENT" "$backup"
+    echo "Saved prior Kitty colors in $backup"
 fi
 if [[ ${THEME_AUTOMATIC:-0} != 1 ]]; then "$HOME/.local/bin/theme-sync" pause; fi
 ln -sfn "$KITTY_FILE" "$KITTY_CURRENT"
@@ -233,6 +235,6 @@ update_gtk_theme
 echo "✓ Switched to $THEME_NAME"
 echo ""
 echo "Reload apps:"
-echo "  kitty:   Ctrl+Shift+F5"
+echo "  kitty:   automatic (Ctrl+Shift+F5 to retry)"
 echo "  wezterm: Ctrl+Shift+R"
 echo "  i3:      Mod4+Shift+R"

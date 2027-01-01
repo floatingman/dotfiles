@@ -3,19 +3,25 @@
 # Usage: toggle-theme.sh [light|dark|toggle]
 
 THEME_STATE="${XDG_CACHE_HOME:-$HOME/.cache}/i3/current-theme"
-case "$(readlink "$HOME/.config/kitty/current-theme.conf")" in
-    */gruvbox-*.conf) pair=gruvbox;;
-    */nord-*.conf) pair=nord;;
-    *) pair=github;;
+# Prefer the active i3 include even when Kitty is on a different palette.
+active=$(awk '$1=="include" && $2 ~ /\/(dark-)?themes\// {print $2; exit}' "$HOME/.config/i3/config")
+case "${active##*/}" in
+    gruvbox-*) pair=gruvbox;;
+    nord-*) pair=nord;;
+    github-*) pair=github;;
+    *) case "$(readlink "$HOME/.config/kitty/current-theme.conf")" in
+        */gruvbox-*.conf) pair=gruvbox;;
+        */nord-*.conf) pair=nord;;
+        *) pair=github;;
+    esac;;
 esac
 
-# Get current theme
 get_current() {
-    if [[ -f "$THEME_STATE" ]]; then
-        cat "$THEME_STATE"
-    else
-        echo "dark"
-    fi
+    case "$active" in
+        */dark-themes/*) echo dark;;
+        */themes/*light*|*/themes/*latte) echo light;;
+        *) cat "$THEME_STATE" 2>/dev/null || echo dark;;
+    esac
 }
 
 # Determine target theme
@@ -43,12 +49,8 @@ esac
 # Use new theme switcher
 ~/.local/bin/theme "$pair" "$target" || exit 1
 
-# Reload kitty (send signal to all instances)
-if pgrep -x kitty > /dev/null; then
-    killall -USR1 kitty 2>/dev/null || true
-fi
-
-# Save state
+# The shared switcher reloads Kitty and pauses automatic changes.
+mkdir -p "$(dirname "$THEME_STATE")"
 echo "$target" > "$THEME_STATE"
 
 # Notify
