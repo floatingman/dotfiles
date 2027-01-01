@@ -183,7 +183,9 @@ zinit load wfxr/forgit
 
 zinit light zsh-users/zsh-autosuggestions
 zinit light zsh-users/zsh-completions
-zinit light zdharma-continuum/fast-syntax-highlighting
+#Disabling this plugin because of increased latency
+# zinit light zdharma-continuum/fast-syntax-highlighting
+zinit light zsh-users/zsh-syntax-highlighting
 
 zinit light agkozak/zsh-z
 zinit light Aloxaf/fzf-tab
