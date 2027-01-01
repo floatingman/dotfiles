@@ -126,5 +126,3 @@
 [safe]
 	directory = /opt/asdf/plugins/*
 	directory = /opt/asdf/plugin-index
-[init]
-	defaultBranch = main
