@@ -5,6 +5,8 @@
   username = floatingman
 [core]
   excludesfile = ~/.gitignore_global
+[init]
+  defaultBranch = main
 [diff]
     tool = nvr
     guitool = meld
