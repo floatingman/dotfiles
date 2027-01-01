@@ -3,8 +3,11 @@
 # Usage: toggle-theme.sh [light|dark|toggle]
 
 THEME_STATE="${XDG_CACHE_HOME:-$HOME/.cache}/i3/current-theme"
-LIGHT_THEME="github"  # Winner of daylight testing
-DARK_THEME="github"
+case "$(readlink "$HOME/.config/kitty/current-theme.conf")" in
+    */gruvbox-*.conf) pair=gruvbox;;
+    */nord-*.conf) pair=nord;;
+    *) pair=github;;
+esac
 
 # Get current theme
 get_current() {
@@ -38,7 +41,7 @@ case "${1:-toggle}" in
 esac
 
 # Use new theme switcher
-~/.local/bin/theme $LIGHT_THEME $target
+~/.local/bin/theme "$pair" "$target" || exit 1
 
 # Reload kitty (send signal to all instances)
 if pgrep -x kitty > /dev/null; then

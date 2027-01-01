@@ -7,7 +7,7 @@ add_newline = true
 # A minimal left prompt
 # format = """$directory$character"""
 # format = """$os $username@$hostname $kubernetes $directory $git_branch $git_status """
-palette = "gruvbox_dark"
+# Use ANSI colors so the prompt follows the terminal theme.
 # move the rest of the prompt to the right
 right_format = '$status$claude'
 command_timeout = 1000
@@ -62,6 +62,7 @@ show_always = true
 
 # Shows the hostname
 [hostname]
+style = "bold blue"
 ssh_only = false
 # format = ' on [$hostname](bold yellow) '
 # format = '[$ssh_symbol](bold blue)$hostname'

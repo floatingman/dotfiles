@@ -19,7 +19,8 @@ show_usage() {
     cat << EOF
 Theme Switcher - Light/Dark Modes
 
-Usage: theme <theme-name> [light|dark]
+Usage: theme auto [gruvbox|github|nord] | status | pause
+       theme <theme-name> [light|dark]
 
 Themes:
   github     - GitHub (winner of daylight testing)
@@ -52,6 +53,9 @@ if [ -z "$1" ]; then
     exit 1
 fi
 
+case "$1" in
+    auto|status|pause) exec "$HOME/.local/bin/theme-sync" "$@";;
+esac
 THEME="$1"
 # github/gruvbox/nord are dual-mode (default light); the butter set is dark-only
 case "$THEME" in
@@ -158,21 +162,28 @@ case "$THEME" in
         ;;
 esac
 
-# Verify files exist
-for file in "$KITTY_FILE" "$WEZTERM_FILE" "$I3_FILE"; do
-    if [ ! -f "$file" ]; then
-        echo "✗ Theme file not found: $file"
-        exit 1
-    fi
-done
-
-# Update kitty
-rm -f "$KITTY_CURRENT"
-ln -s "$KITTY_FILE" "$KITTY_CURRENT"
-
-# Update wezterm
-rm -f "$WEZTERM_CURRENT"
-ln -s "$WEZTERM_FILE" "$WEZTERM_CURRENT"
+desktop=false
+if [[ $(uname) == Linux ]] && ! grep -qi microsoft /proc/sys/kernel/osrelease && [[ -f "$I3_CONFIG" ]]; then
+    desktop=true
+    [[ -f "$I3_FILE" ]] || { echo "Missing $I3_FILE"; exit 1; }
+fi
+[[ -f "$KITTY_FILE" ]] || { echo "Missing $KITTY_FILE"; exit 1; }
+if [[ -e "$KITTY_CURRENT" && ! -L "$KITTY_CURRENT" ]]; then
+    echo "Keeping custom file: $KITTY_CURRENT" >&2
+    exit 1
+fi
+if [[ ${THEME_AUTOMATIC:-0} != 1 ]]; then "$HOME/.local/bin/theme-sync" pause; fi
+ln -sfn "$KITTY_FILE" "$KITTY_CURRENT"
+if [[ -f "$WEZTERM_FILE" && ( -L "$WEZTERM_CURRENT" || ! -e "$WEZTERM_CURRENT" ) ]]; then
+    ln -sfn "$WEZTERM_FILE" "$WEZTERM_CURRENT"
+fi
+pkill -USR1 -u "$(id -u)" -x kitty 2>/dev/null || true
+if ! "$desktop"; then
+    echo "Switched to $THEME_NAME"
+    exit 0
+fi
+mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/i3"
+echo "$MODE" > "${XDG_CACHE_HOME:-$HOME/.cache}/i3/current-theme"
 
 # Update i3
 sed -i "s|^include .*/\.config/i3/themes/.*|include $I3_FILE|" "$I3_CONFIG"

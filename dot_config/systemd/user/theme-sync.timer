@@ -1,0 +1,11 @@
+[Unit]
+Description=Check Windows app theme every minute
+ConditionVirtualization=wsl
+
+[Timer]
+OnStartupSec=5s
+OnUnitActiveSec=60s
+AccuracySec=3s
+
+[Install]
+WantedBy=timers.target

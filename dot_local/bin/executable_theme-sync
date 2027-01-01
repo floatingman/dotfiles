@@ -1,0 +1,55 @@
+#!/bin/bash
+# One-shot sync, called by a per-user scheduler.
+set -eu
+state="$HOME/.local/state/theme"
+link="$HOME/.config/kitty/current-theme.conf"
+mkdir -p "$state"
+solar() {
+    local lat=36.1627 lon=-86.7816
+    if [[ -f "$state/location" ]]; then read -r lat lon < "$state/location"; fi
+    # NOAA fractional year, equation of time and apparent sunrise altitude.
+    date -u '+%j %H %M' | awk -v lat="$lat" -v lon="$lon" '{
+      r=atan2(0,-1)/180
+      t=$2*60+$3
+      g=360*r/365*($1-1+t/1440-0.5)
+      eq=229.18*(0.000075+0.001868*cos(g)-0.032077*sin(g)-0.014615*cos(2*g)-0.040849*sin(2*g))
+      d=0.006918-0.399912*cos(g)+0.070257*sin(g)-0.006758*cos(2*g)+0.000907*sin(2*g)-0.002697*cos(3*g)+0.00148*sin(3*g)
+      h=(t+eq+4*lon-720)*r/4
+      print (sin(lat*r)*sin(d)+cos(lat*r)*cos(d)*cos(h)>cos(90.833*r) ? "light" : "dark")
+    }'
+}
+detect() {
+    if [[ $(uname) == Darwin ]]; then
+        if [[ $(defaults read -g AppleInterfaceStyle 2>/dev/null || :) == Dark ]]; then echo dark; else echo light; fi
+    elif grep -qi microsoft /proc/sys/kernel/osrelease; then
+        v=$(/mnt/c/Windows/System32/reg.exe query 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' /v AppsUseLightTheme | tr -d '\r' | awk '/AppsUseLightTheme/{print $NF}')
+        case "$v" in 0x0) echo dark;; 0x1) echo light;; *) echo 'Windows appearance unavailable' >&2; return 1;; esac
+    else solar
+    fi
+}
+current=$(readlink "$link" || :)
+case "$current" in
+    */gruvbox-*.conf) family=gruvbox;;
+    */nord-*.conf) family=nord;;
+    */github-*.conf) family=github;;
+    */dark-themes/*.conf|dark-themes/*.conf) family=$(basename "$current" .conf);;
+    *) family=gruvbox;;
+esac
+case "${1:-sync}" in
+    watch) while pgrep -u "$(id -u)" -x i3 >/dev/null; do "$0" sync || true; sleep 60; done;;
+    status) policy=auto; [[ ! -f "$state/manual" ]] || policy=manual
+        echo "$policy | $current | detected: $(detect)"; exit;;
+    pause) touch "$state/manual"; exit;;
+    auto) family=${2:-$family}
+        case "$family" in github|gruvbox|nord) ;; *) echo 'Choose a pair: theme auto gruvbox|github|nord' >&2; exit 1;; esac;;
+    sync) [[ ! -f "$state/manual" ]] || exit 0
+        case "$family" in github|gruvbox|nord) ;; *) exit 0;; esac;;
+    *) exit 2;;
+esac
+mode=$(detect)
+name="$family-$mode"
+[[ $name != github-light ]] || name=github-light-dim
+if [[ "$current" != */"$name.conf" || ! -f "$link" || ${1:-sync} == auto ]]; then
+    THEME_AUTOMATIC=1 "$HOME/.local/bin/theme" "$family" "$mode"
+fi
+if [[ ${1:-sync} == auto ]]; then rm -f "$state/manual"; fi

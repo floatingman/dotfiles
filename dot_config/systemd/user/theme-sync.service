@@ -1,0 +1,7 @@
+[Unit]
+Description=Follow Windows app appearance in Kitty
+ConditionVirtualization=wsl
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/theme-sync

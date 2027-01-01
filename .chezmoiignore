@@ -85,3 +85,7 @@ omp-managed-skills/
 .local/state/herdr/client/endpoints.json
 .local/state/herdr/client/endpoint-selection.json
 .local/state/herdr/client/ssh-metadata/
+
+{{ if ne .chezmoi.os "darwin" }}
+Library/LaunchAgents/local.kitty.theme-sync.plist
+{{ end }}
